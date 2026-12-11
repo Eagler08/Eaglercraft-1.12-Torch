@@ -713,11 +713,21 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			if (world != null) {
 				float f = world.getSunBrightness(1.0F);
 				float f1 = f * 0.95F + 0.05F;
+boolean holdingTorch = false;
+if (this.mc.player != null) {
+    ItemStack mainHand = this.mc.player.getHeldItemMainhand();
+    ItemStack offHand = this.mc.player.getHeldItemOffhand();
 
+    holdingTorch =
+        mainHand.getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.TORCH)
+        || offHand.getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.TORCH);
+}
 				for (int i = 0; i < 256; ++i) {
 					float f2 = world.provider.getLightBrightnessTable()[i / 16] * f1;
 					float f3 = world.provider.getLightBrightnessTable()[i % 16] * (this.torchFlickerX * 0.1F + 1.5F);
-
+if (holdingTorch) {
+    f3 = Math.max(f3, 0.82F);
+}
 					if (world.getLastLightningBolt() > 0) {
 						f2 = world.provider.getLightBrightnessTable()[i / 16];
 					}
