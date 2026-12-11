@@ -1,0 +1,40 @@
+name: Build Eaglercraft 1.12
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Install Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Compile game assets
+        run: |
+          java -jar desktopRuntime/CompileEPK.jar desktopRuntime/resources javascript/assets.epk
+
+      - name: Compile JavaScript client
+        run: .\gradlew.bat generateJavascript --no-daemon
+
+      - name: Create offline HTML
+        run: |
+          java -cp "desktopRuntime/MakeOfflineDownload.jar;desktopRuntime/CompileEPK.jar" net.lax1dude.eaglercraft.v1_8.buildtools.workspace.MakeOfflineDownload "javascript/OfflineDownloadTemplate.txt" "javascript/classes.js" "javascript/assets.epk" "javascript/Eaglercraft_1.12_Offline_en_US.html" "javascript/Eaglercraft_1.12_Offline_International.html" "javascript/lang"
+
+      - name: Upload finished HTML
+        uses: actions/upload-artifact@v4
+        with:
+          name: Eaglercraft-1.12-HTML
+          path: javascript/Eaglercraft_1.12_Offline_en_US.html
+          if-no-files-found: error
