@@ -483,13 +483,20 @@ public class SingleplayerServerController {
 		return mc != null && mc.player != null && mc.player.connection.isClientInEaglerSingleplayer();
 	}
 
-	public static boolean isIssueDetected(int issue) {
-		return issuesDetected.contains(issue);
-	}
-	
-	public static void importWorld(String name, byte[] data, int format, byte gameRules) {
-		ensureReady();
-		statusState = IntegratedServerState.WORLD_IMPORTING;
-		sendIPCPacket(new IPCPacket07ImportWorld(name, data, (byte)format, gameRules));
-	}
+
+public static boolean isIssueDetected(int issue) {
+    return issuesDetected.contains(issue);
+}
+
+public static void exportWorld(String worldName, byte request) {
+    ensureReady();
+    exportResponse = null;
+    statusState = IntegratedServerState.WORLD_EXPORTING;
+    sendIPCPacket(new IPCPacket05RequestData(worldName, request));
+}
+
+public static void importWorld(String name, byte[] data, int format, byte gameRules) {
+    ensureReady();
+    statusState = IntegratedServerState.WORLD_IMPORTING;
+    sendIPCPacket(new IPCPacket07ImportWorld(name, data, (byte)format, gameRules));
 }
