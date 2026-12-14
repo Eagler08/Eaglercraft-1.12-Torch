@@ -203,6 +203,10 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
 		this.client.displayGuiScreen(new GuiWorldEdit(this.worldSelScreen, this.worldSummary.getFileName()));
 	}
 
+	public String getWorldFileName() {
+		return this.worldSummary.getFileName();
+	}
+
 	public void recreateWorld() {
 		this.client.displayGuiScreen(new GuiScreenWorking());
 		GuiCreateWorld guicreateworld = new GuiCreateWorld(this.worldSelScreen);
