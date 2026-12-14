@@ -499,4 +499,5 @@ public static void importWorld(String name, byte[] data, int format, byte gameRu
     ensureReady();
     statusState = IntegratedServerState.WORLD_IMPORTING;
     sendIPCPacket(new IPCPacket07ImportWorld(name, data, (byte)format, gameRules));
+	}
 }
