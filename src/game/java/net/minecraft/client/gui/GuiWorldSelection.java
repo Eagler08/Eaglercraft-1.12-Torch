@@ -5,7 +5,11 @@ import com.google.common.collect.Lists;
 import java.io.IOException;
 import javax.annotation.Nullable;
 
+import net.lax1dude.eaglercraft.EagRuntime;
+import net.lax1dude.eaglercraft.sp.SingleplayerServerController;
 import net.lax1dude.eaglercraft.sp.gui.GuiScreenCreateWorldSelection;
+import net.lax1dude.eaglercraft.sp.gui.GuiScreenIntegratedServerBusy;
+import net.lax1dude.eaglercraft.sp.ipc.IPCPacket05RequestData;
 import net.minecraft.client.resources.I18n;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -25,6 +29,8 @@ public class GuiWorldSelection extends GuiScreen {
 	private GuiButton selectButton;
 	private GuiButton renameButton;
 	private GuiButton copyButton;
+	private GuiButton exportEPKButton;
+	private GuiButton exportZIPButton;
 	private GuiListWorldSelection selectionList;
 
 	public GuiWorldSelection(GuiScreen screenIn) {
@@ -38,7 +44,7 @@ public class GuiWorldSelection extends GuiScreen {
 	 */
 	public void initGui() {
 		this.title = I18n.format("selectWorld.title");
-		this.selectionList = new GuiListWorldSelection(this, this.mc, this.width, this.height, 32, this.height - 64,
+		this.selectionList = new GuiListWorldSelection(this, this.mc, this.width, this.height, 32, this.height - 88,
 				36);
 		this.postInit();
 	}
@@ -62,11 +68,17 @@ public class GuiWorldSelection extends GuiScreen {
 				new GuiButton(2, this.width / 2 - 76, this.height - 28, 72, 20, I18n.format("selectWorld.delete")));
 		this.copyButton = this.addButton(
 				new GuiButton(5, this.width / 2 + 4, this.height - 28, 72, 20, I18n.format("selectWorld.recreate")));
+		this.exportEPKButton = this.addButton(
+				new GuiButton(6, this.width / 2 - 112, this.height - 76, 108, 20, "Export EPK"));
+		this.exportZIPButton = this.addButton(
+				new GuiButton(7, this.width / 2 + 4, this.height - 76, 108, 20, "Export Vanilla ZIP"));
 		this.addButton(new GuiButton(0, this.width / 2 + 82, this.height - 28, 72, 20, I18n.format("gui.cancel")));
 		this.selectButton.enabled = false;
 		this.deleteButton.enabled = false;
 		this.renameButton.enabled = false;
 		this.copyButton.enabled = false;
+		this.exportEPKButton.enabled = false;
+		this.exportZIPButton.enabled = false;
 	}
 
 	/**
@@ -95,6 +107,20 @@ public class GuiWorldSelection extends GuiScreen {
 				this.mc.displayGuiScreen(this.prevScreen);
 			} else if (button.id == 5 && guilistworldselectionentry != null) {
 				guilistworldselectionentry.recreateWorld();
+			} else if ((button.id == 6 || button.id == 7) && guilistworldselectionentry != null) {
+				final String worldName = guilistworldselectionentry.getWorldFileName();
+				final boolean epk = button.id == 6;
+				SingleplayerServerController.exportWorld(worldName, epk
+						? IPCPacket05RequestData.REQUEST_LEVEL_EAG : IPCPacket05RequestData.REQUEST_LEVEL_MCA);
+				this.mc.displayGuiScreen(new GuiScreenIntegratedServerBusy(this,
+						"singleplayer.busy.exporting." + (epk ? "1" : "2"), "singleplayer.failed.exporting",
+						() -> {
+							byte[] data = SingleplayerServerController.getExportResponse();
+							if (data == null) return false;
+							String safeName = worldName.replaceAll("[\\/:*?\"<>|]", "_");
+							EagRuntime.downloadFileWithName(safeName + (epk ? ".epk" : ".zip"), data);
+							return true;
+						}));
 			}
 		}
 	}
@@ -142,5 +168,7 @@ public class GuiWorldSelection extends GuiScreen {
 		this.deleteButton.enabled = flag;
 		this.renameButton.enabled = flag;
 		this.copyButton.enabled = flag;
+		this.exportEPKButton.enabled = flag;
+		this.exportZIPButton.enabled = flag;
 	}
 }
