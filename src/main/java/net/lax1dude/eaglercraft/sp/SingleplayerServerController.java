@@ -487,6 +487,13 @@ public class SingleplayerServerController {
 		return issuesDetected.contains(issue);
 	}
 	
+	public static void exportWorld(String worldName, byte request) {
+		ensureReady();
+		exportResponse = null;
+		statusState = IntegratedServerState.WORLD_EXPORTING;
+		sendIPCPacket(new IPCPacket05RequestData(worldName, request));
+	}
+
 	public static void importWorld(String name, byte[] data, int format, byte gameRules) {
 		ensureReady();
 		statusState = IntegratedServerState.WORLD_IMPORTING;
