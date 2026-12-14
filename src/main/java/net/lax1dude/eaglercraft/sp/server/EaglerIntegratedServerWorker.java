@@ -180,9 +180,28 @@ public class EaglerIntegratedServerWorker {
 			case IPCPacket03DeleteWorld.ID: {
 				break;
 			}
-			case IPCPacket05RequestData.ID: {
-				break;
-			}
+case IPCPacket05RequestData.ID: {
+    tryStopServer();
+
+    anvilConverter = new EaglerSaveFormat(
+        new VFile2(FileUtils.dataDir, "worlds"),
+        DataFixesManager.createFixer()
+    );
+
+    IPCPacket05RequestData pkt = (IPCPacket05RequestData) ipc;
+    byte[] exportData;
+
+    if (pkt.request == IPCPacket05RequestData.REQUEST_LEVEL_EAG) {
+        exportData = WorldConverterEPK.exportWorld(pkt.worldName);
+    } else if (pkt.request == IPCPacket05RequestData.REQUEST_LEVEL_MCA) {
+        exportData = WorldConverterMCA.exportWorld(pkt.worldName);
+    } else {
+        throw new IOException("Unsupported world export format!");
+    }
+
+    sendIPCPacket(new IPCPacket09RequestResponse(exportData));
+    break;
+}
 			case IPCPacket06RenameWorldNBT.ID: {
 				break;
 			}
